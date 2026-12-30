@@ -1,0 +1,15 @@
+bin/
+obj/
+tests/bin/
+tests/obj/
+publish/
+publish-with-guidance/
+setup/Output/
+.vs/
+*.user
+*.suo
+/TerramaLauncher-code-changelog.zip
+/TerramaLauncher-nouveau (4).zip
+/human.md
+/Assets/Mods/SimpleLogin-NeoForge-1.17.0.jar.deactivation
+/Assets/ServerMods/SimpleLogin-NeoForge-1.17.0.jar

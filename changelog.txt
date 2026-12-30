@@ -1,0 +1,54 @@
+// Changelog affiché sur l'accueil. Il est compilé dans le launcher :
+// après une modification, relance publish.ps1.
+//
+//   # Titre d'une version      (mets la plus récente en haut)
+//   - Une nouveauté
+//   // Une ligne ignorée, comme celle-ci
+//
+// Exemple à copier :
+//
+// # Version 2.1 · 5 janvier 2027
+// - Nouveau mod ajouté au serveur
+// - Correction d'un bug au lancement
+
+
+# Version 2.0.3 · 30 décembre 2026
+- Choix du serveur classique ou de développement avant de lancer Minecraft
+- Adresse et état du serveur adaptés au serveur sélectionné
+
+# Version 2.0.2 · Snapshot 2 · 30 décembre 2026
+- Ajout de Shop Mod 1.4.3 pour les boutiques et enchères
+- Ajout de TAB 5.5.0 aux mods réservés au serveur
+- Mise à jour d'Indium vers la version 1.0.1
+- Mise à jour de :
+- Faction
+- Jobyfi (Private Version)
+- Auction House
+- MultiKit
+
+
+# Version 2.0.1 · Snapshot 1 · 29 décembre 2026
+- Retrait du pack de ressources qui n'est plus distribué
+- Modpack enrichi avec plusieurs nouveaux mods
+- Menu principal Minecraft personnalisé aux couleurs de Terrama V2, avec fond, logo et message de bonne année
+- Ajout automatique de Terrama V2 au menu multijoueur, sans écraser une liste de serveurs existante
+- Ajout des fichiers d'icône et de MOTD pour la configuration du serveur
+- Mise à jour du crédit du mod Indium
+
+# Version 2.0 · 29 décembre 2026
+- Launcher entièrement redessiné
+- Nouveau logo Terrama et décor avec les mondes Survival et Mining
+- Accueil avec l'état du serveur et le nombre de joueurs connectés
+- Bouton pour copier l'adresse du serveur
+- Adresse du serveur fixée par le launcher
+- Mods du serveur remis en place à chaque lancement
+- Les mods ajoutés à la main sont mis de côté, sans être supprimés
+- Réglage de la mémoire allouée à Minecraft
+- Nouvel onglet Mods
+- Aide à la connexion dans les réglages
+- Boutons Discord, YouTube et Instagram
+- Ajout de ce changelog
+
+# Correctifs
+- L'installation de NeoForge n'échoue plus sur un PC sans profil du launcher officiel
+- Message clair quand le compte Microsoft n'a pas Minecraft Java, et déconnexion de ce compte

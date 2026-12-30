@@ -1,0 +1,6 @@
+À faire sur le serveur (pas sur les PC des joueurs)
+
+1. Copie server-icon.png à la racine du serveur, à côté de server.properties.
+2. Dans server.properties, remplace la ligne « motd=... » par la ligne contenue
+   dans motd.properties.txt (copie-la en entier, sur une seule ligne).
+3. Redémarre le serveur.

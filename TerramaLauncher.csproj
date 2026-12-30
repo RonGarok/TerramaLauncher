@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>TerraMaLauncher</AssemblyName>
+    <RootNamespace>TerraMaLauncher</RootNamespace>
+    <AssemblyTitle>Terrama Launcher</AssemblyTitle>
+    <Product>Terrama Launcher</Product>
+    <ApplicationIcon>Ui\terrama.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CmlLib.Core" Version="4.1.0" />
+    <PackageReference Include="CmlLib.Core.Auth.Microsoft" Version="3.5.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests\**\*.cs" />
+    <Resource Include="Ui\*.png;Ui\terrama.ico;Ui\Fonts\*.ttf" />
+    <!-- Intégrés à l'exécutable : un joueur ne peut pas les remplacer. -->
+    <EmbeddedResource Include="Assets\Mods\*.jar" LogicalName="Mods/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\ServerMods\TAB v5.5.0 1.21.4 - 1.21.5.jar" LogicalName="ServerMods/TAB v5.5.0 1.21.4 - 1.21.5.jar" />
+    <EmbeddedResource Include="Ui\terrama-menu.zip" LogicalName="Pack/terrama-menu.zip" />
+    <EmbeddedResource Include="changelog.txt" LogicalName="changelog.txt" />
+    <Content Include="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" />
+    <Content Include="Ui\Fonts\OFL-*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+
+  <Target Name="CheckBundledFiles" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <BundledMod Include="Assets\Mods\*.jar" />
+    </ItemGroup>
+    <Error Condition="'@(BundledMod)' == ''" Text="Aucun mod dans Assets\Mods : copie ton dossier Assets à la racine du projet." />
+  </Target>
+</Project>
