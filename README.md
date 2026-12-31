@@ -15,6 +15,7 @@ L'instance est isolée dans `%LOCALAPPDATA%\TerraMa\game`. Les mods et le pack d
 ## Changelog
 
 Modifie `changelog.txt` (format expliqué en haut du fichier), puis relance `publish.ps1`.
+À l'ouverture, le launcher vérifie la dernière release GitHub. Si une version plus récente est disponible, il propose de télécharger et d'exécuter l'installateur après vérification de son empreinte SHA-256.
 
 ## Changer l'IP ou les mods (développeur uniquement)
 
@@ -58,3 +59,11 @@ Pour créer l'installateur Inno Setup (nécessite Inno Setup 6 ou 7) :
 ```
 
 L'installateur x64 est généré dans `setup\Output`. Il contient la publication autonome du launcher ; Minecraft, NeoForge et Java 21 sont téléchargés par le launcher lors de sa première installation du jeu.
+
+Pour publier une version accessible aux joueurs, incrémente d'abord la version en tête de `changelog.txt`, committe les changements et connecte-toi à GitHub avec `gh auth login`. Puis lance :
+
+```powershell
+.\publish.ps1 -Release
+```
+
+Le script vérifie que le dépôt est propre, compile le launcher et son installateur, pousse la branche et crée une GitHub Release avec l'installateur et son empreinte SHA-256. Les joueurs déjà installés verront la mise à jour au prochain démarrage.

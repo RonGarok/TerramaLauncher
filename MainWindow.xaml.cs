@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Windows;
 using System.Windows.Controls;
@@ -81,7 +82,43 @@ public partial class MainWindow : Window
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        if (await CheckForUpdateAsync())
+            return;
+
         await CheckServerAsync();
+    }
+
+    private async Task<bool> CheckForUpdateAsync()
+    {
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            var currentVersion = typeof(MainWindow).Assembly.GetName().Version ?? new Version(0, 0);
+            var updateService = new LauncherUpdateService();
+            var update = await updateService.CheckAsync(currentVersion, timeout.Token);
+            if (update is null)
+                return false;
+
+            var choice = MessageBox.Show(
+                this,
+                $"La version {update.Version} de Terrama Launcher est disponible. Voulez-vous l'installer maintenant ?",
+                "Mise à jour disponible",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Information);
+            if (choice != MessageBoxResult.Yes)
+                return false;
+
+            SetNotice("Téléchargement de la mise à jour…", true);
+            using var downloadTimeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+            await updateService.StartInstallerAsync(update, downloadTimeout.Token);
+            Application.Current.Shutdown();
+            return true;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or OperationCanceledException or System.Text.Json.JsonException or System.ComponentModel.Win32Exception)
+        {
+            SetNotice("Vérification de la mise à jour impossible : " + exception.Message, false);
+            return false;
+        }
     }
 
     private void Navigate_Click(object sender, RoutedEventArgs e)

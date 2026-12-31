@@ -11,10 +11,14 @@
 // - Nouveau mod ajouté au serveur
 // - Correction d'un bug au lancement
 
+# Version 2.0.4 · 31 décembre 2026
+- Vérification des mises à jour du launcher et installation directe depuis GitHub
+
 
 # Version 2.0.3 · 30 décembre 2026
 - Choix du serveur classique ou de développement avant de lancer Minecraft
 - Adresse et état du serveur adaptés au serveur sélectionné
+
 
 # Version 2.0.2 · Snapshot 2 · 30 décembre 2026
 - Ajout de Shop Mod 1.4.3 pour les boutiques et enchères

@@ -1,3 +1,7 @@
+param(
+    [switch]$SkipPublish
+)
+
 $ErrorActionPreference = 'Stop'
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -28,18 +32,21 @@ if (-not $versionMatch.Success) {
 }
 $appVersion = $versionMatch.Groups[1].Value
 
-Push-Location $projectRoot
-try {
-    & (Join-Path $projectRoot 'publish.ps1')
-    if ($LASTEXITCODE -ne 0) {
-        throw "La publication du launcher a échoué (code $LASTEXITCODE)."
+if (-not $SkipPublish) {
+    Push-Location $projectRoot
+    try {
+        & (Join-Path $projectRoot 'publish.ps1')
+        if ($LASTEXITCODE -ne 0) {
+            throw "La publication du launcher a échoué (code $LASTEXITCODE)."
+        }
     }
-    if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'publish\TerraMaLauncher.exe'))) {
-        throw 'La publication n’a pas produit publish\TerraMaLauncher.exe.'
+    finally {
+        Pop-Location
     }
 }
-finally {
-    Pop-Location
+
+if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'publish\TerraMaLauncher.exe'))) {
+    throw 'La publication n’a pas produit publish\TerraMaLauncher.exe.'
 }
 
 Push-Location $PSScriptRoot
