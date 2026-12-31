@@ -11,8 +11,12 @@
 // - Nouveau mod ajouté au serveur
 // - Correction d'un bug au lancement
 
+# Version 2.0.6.2
+- Ajout de NeoPlot
+
 # Version 2.0.6.1
 - Ajout de SimpleVoiceChat
+
 
 # Version 2.0.6 · 31 décembre 2026
 - Diminution du taux d'apparition des minerais d'Indium
