@@ -20,12 +20,14 @@ if ($Release) {
         throw 'Impossible de déterminer la branche Git à publier.'
     }
 
-    $changes = git -C $projectRoot status --porcelain
+    git -C $projectRoot fetch origin
     if ($LASTEXITCODE -ne 0) {
-        throw 'Impossible de vérifier l’état du dépôt Git.'
+        throw 'Impossible de récupérer l’état actuel de la branche GitHub.'
     }
-    if (-not [string]::IsNullOrWhiteSpace(($changes -join "`n"))) {
-        throw 'Le dépôt contient des changements non commités. Committe la version finale avant de créer une release.'
+
+    git -C $projectRoot merge-base --is-ancestor "origin/$branch" HEAD
+    if ($LASTEXITCODE -ne 0) {
+        throw "La branche distante contient des commits absents localement. Intègre origin/$branch avant de publier."
     }
 
     gh auth status
@@ -42,6 +44,46 @@ if ($Release) {
         if (-not [Version]::TryParse($latestTag.TrimStart('v', 'V'), [ref]$latestVersion) -or [Version]$appVersion -le $latestVersion) {
             throw "La version $appVersion doit être supérieure à la dernière release ($latestTag)."
         }
+    }
+
+    $changedPaths = @()
+    $changedPaths += git -C $projectRoot diff --name-only
+    $changedPaths += git -C $projectRoot diff --cached --name-only
+    $changedPaths += git -C $projectRoot ls-files --others --exclude-standard
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Impossible de lister les fichiers à inclure dans le commit.'
+    }
+    $changedPaths = @($changedPaths | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Sort-Object -Unique)
+
+    $rootFiles = @('.gitignore', 'README.md', 'THIRD-PARTY-NOTICES.txt', 'changelog.txt', 'publish.ps1')
+    $allowedDirectories = '^(Assets|Properties|serveur|setup|tests|Ui|\.github)/'
+    $outsideScope = @($changedPaths | Where-Object {
+        $path = $_.Replace('\', '/')
+        $allowed = ($rootFiles -contains $path) -or
+            ($path -match '^[^/]+\.(cs|xaml|csproj|sln|props|targets)$') -or
+            ($path -match $allowedDirectories)
+        $generated = $path -match '(^|/)(bin|obj|publish|Output)(/|$)'
+        -not $allowed -or $generated
+    })
+    if ($outsideScope.Count -gt 0) {
+        throw "Commit automatique annulé : fichiers hors périmètre du launcher : $($outsideScope -join ', ')."
+    }
+
+    if ($changedPaths.Count -gt 0) {
+        git -C $projectRoot add -- $changedPaths
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Impossible de préparer les fichiers pour le commit automatique.'
+        }
+
+        git -C $projectRoot commit -m "Release $tag" -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+        if ($LASTEXITCODE -ne 0) {
+            throw 'La création du commit automatique a échoué.'
+        }
+    }
+
+    $remainingChanges = git -C $projectRoot status --porcelain
+    if ($LASTEXITCODE -ne 0 -or -not [string]::IsNullOrWhiteSpace(($remainingChanges -join "`n"))) {
+        throw 'Le dépôt contient encore des changements après le commit automatique.'
     }
 }
 

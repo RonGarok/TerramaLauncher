@@ -10,12 +10,17 @@ internal static class Changelog
 {
     public static IReadOnlyList<ChangelogLine> Load()
     {
+        return Parse(ReadText());
+    }
+
+    internal static string ReadText()
+    {
         using var stream = typeof(Changelog).Assembly.GetManifestResourceStream("changelog.txt");
         if (stream is null)
-            return [];
+            return string.Empty;
 
         using var reader = new StreamReader(stream, Encoding.UTF8);
-        return Parse(reader.ReadToEnd());
+        return reader.ReadToEnd();
     }
 
     internal static IReadOnlyList<ChangelogLine> Parse(string text)

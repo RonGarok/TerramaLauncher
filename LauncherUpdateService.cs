@@ -6,7 +6,12 @@ using System.Text.Json;
 
 namespace TerraMaLauncher;
 
-internal sealed record LauncherUpdate(Version Version, Uri InstallerUri, Uri ChecksumUri);
+internal sealed record LauncherUpdate(
+    Version Version,
+    Uri InstallerUri,
+    Uri ChecksumUri,
+    bool IsNewerVersion,
+    bool HasMissingChangelog);
 
 internal sealed class LauncherUpdateService
 {
@@ -15,7 +20,10 @@ internal sealed class LauncherUpdateService
     private const string ChecksumName = InstallerName + ".sha256";
     private static readonly HttpClient Client = CreateClient();
 
-    public async Task<LauncherUpdate?> CheckAsync(Version currentVersion, CancellationToken cancellationToken)
+    public async Task<LauncherUpdate?> CheckAsync(
+        Version currentVersion,
+        string currentChangelog,
+        CancellationToken cancellationToken)
     {
         using var response = await Client.GetAsync(ReleasesUrl, cancellationToken);
         if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
@@ -23,7 +31,7 @@ internal sealed class LauncherUpdateService
 
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync(cancellationToken);
-        return ParseRelease(json, currentVersion);
+        return ParseRelease(json, currentVersion, currentChangelog);
     }
 
     public async Task StartInstallerAsync(LauncherUpdate update, CancellationToken cancellationToken)
@@ -55,7 +63,7 @@ internal sealed class LauncherUpdateService
             throw new InvalidOperationException("Windows n'a pas démarré l'installateur.");
     }
 
-    internal static LauncherUpdate? ParseRelease(string json, Version currentVersion)
+    internal static LauncherUpdate? ParseRelease(string json, Version currentVersion, string currentChangelog)
     {
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
@@ -68,7 +76,16 @@ internal sealed class LauncherUpdateService
         }
 
         releaseVersion = NormalizeVersion(releaseVersion);
-        if (releaseVersion <= NormalizeVersion(currentVersion))
+        var normalizedCurrentVersion = NormalizeVersion(currentVersion);
+        var isNewerVersion = releaseVersion > normalizedCurrentVersion;
+        if (releaseVersion < normalizedCurrentVersion)
+            return null;
+
+        var releaseNotes = root.TryGetProperty("body", out var bodyElement)
+            ? bodyElement.GetString() ?? string.Empty
+            : string.Empty;
+        var hasMissingChangelog = HasMissingChangelogEntries(releaseNotes, currentChangelog);
+        if (!isNewerVersion && !hasMissingChangelog)
             return null;
 
         Uri? installerUri = null;
@@ -92,8 +109,25 @@ internal sealed class LauncherUpdateService
         }
 
         return installerUri is not null && checksumUri is not null
-            ? new LauncherUpdate(releaseVersion, installerUri, checksumUri)
+            ? new LauncherUpdate(releaseVersion, installerUri, checksumUri, isNewerVersion, hasMissingChangelog)
             : null;
+    }
+
+    private static bool HasMissingChangelogEntries(string releaseNotes, string currentChangelog)
+    {
+        var entries = releaseNotes
+            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(line => line.Trim())
+            .Where(line => line.StartsWith('#') || line.StartsWith("- ", StringComparison.Ordinal))
+            .ToArray();
+        if (entries.Length == 0)
+            return false;
+
+        var currentEntries = new HashSet<string>(
+            currentChangelog.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+                .Select(line => line.Trim()),
+            StringComparer.OrdinalIgnoreCase);
+        return entries.Any(entry => !currentEntries.Contains(entry));
     }
 
     private static Version NormalizeVersion(Version version) =>

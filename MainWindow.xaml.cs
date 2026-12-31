@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private readonly MinecraftLauncher _launcher;
     private readonly JELoginHandler _loginHandler = JELoginHandlerBuilder.BuildDefault();
     private readonly string _gameDirectory = LauncherPaths.GameDirectory;
+    private readonly string _changelogText;
     private LauncherSettings _settings = new();
     private MSession? _session;
     private bool _busy;
@@ -29,7 +30,8 @@ public partial class MainWindow : Window
 
         _launcher = new MinecraftLauncher(new MinecraftPath(_gameDirectory));
         ModsList.ItemsSource = ModCatalog.Entries;
-        ChangelogList.ItemsSource = Changelog.Load();
+        _changelogText = Changelog.ReadText();
+        ChangelogList.ItemsSource = Changelog.Parse(_changelogText);
         LoadSettings();
         ServerAddressLabel.Text = SelectedServerAddress;
         SetSocialLink(DiscordButton, ServerConfig.DiscordUrl);
@@ -95,13 +97,16 @@ public partial class MainWindow : Window
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
             var currentVersion = typeof(MainWindow).Assembly.GetName().Version ?? new Version(0, 0);
             var updateService = new LauncherUpdateService();
-            var update = await updateService.CheckAsync(currentVersion, timeout.Token);
+            var update = await updateService.CheckAsync(currentVersion, _changelogText, timeout.Token);
             if (update is null)
                 return false;
 
+            var message = update.IsNewerVersion
+                ? $"La version {update.Version} de Terrama Launcher est disponible."
+                : "Le changelog publié contient des nouveautés absentes de cette installation.";
             var choice = MessageBox.Show(
                 this,
-                $"La version {update.Version} de Terrama Launcher est disponible. Voulez-vous l'installer maintenant ?",
+                message + " Voulez-vous effectuer la mise à jour ?",
                 "Mise à jour disponible",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Information);
