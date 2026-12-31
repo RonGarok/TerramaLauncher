@@ -11,6 +11,10 @@
 // - Nouveau mod ajouté au serveur
 // - Correction d'un bug au lancement
 
+
+# Version 2.0.6 · 31 décembre 2026
+- Diminution du taux d'apparition des minerais d'Indium
+
 # Version 2.0.5.1 Correctifs mineur · 31 décembre 2026
 - Détection des entrées de changelog manquantes dans la vérification des mises à jour
 
