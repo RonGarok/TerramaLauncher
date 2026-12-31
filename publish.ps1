@@ -33,11 +33,6 @@ if ($Release) {
         throw 'Connecte-toi avec gh auth login avant de publier une release GitHub.'
     }
 
-    gh release view $tag --repo RonGarok/TerramaLauncher *> $null
-    if ($LASTEXITCODE -eq 0) {
-        throw "La release $tag existe déjà. Incrémente la version dans changelog.txt."
-    }
-
     $latestTag = gh release list --limit 1 --exclude-drafts --exclude-pre-releases --repo RonGarok/TerramaLauncher --json tagName --jq '.[0].tagName // empty'
     if ($LASTEXITCODE -ne 0) {
         throw 'Impossible de vérifier la dernière release GitHub.'
