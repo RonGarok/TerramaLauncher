@@ -12,6 +12,9 @@
 // - Correction d'un bug au lancement
 
 
+# Version 2.6.0.4
+- Ajout des options d'installation manuel sur le site web.
+
 # Version 2.0.6.3
 - Correction de bug dans NeoPlot
 
