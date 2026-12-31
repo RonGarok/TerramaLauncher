@@ -11,6 +11,9 @@
 // - Nouveau mod ajouté au serveur
 // - Correction d'un bug au lancement
 
+# Version 2.0.5 · 31 décembre 2026
+- Retrait de la section des mods réservés au serveur dans l’onglet Réglages
+
 # Version 2.0.4 · 31 décembre 2026
 - Vérification des mises à jour du launcher et installation directe depuis GitHub
 

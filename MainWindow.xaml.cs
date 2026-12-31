@@ -384,11 +384,6 @@ public partial class MainWindow : Window
         OpenFolder(_gameDirectory);
     }
 
-    private void OpenServerMods_Click(object sender, RoutedEventArgs e)
-    {
-        OpenFolder(LauncherPaths.ServerModsDirectory);
-    }
-
     private void OpenFolder(string path)
     {
         try

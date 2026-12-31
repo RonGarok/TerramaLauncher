@@ -224,18 +224,6 @@
                         </Border>
 
                         <Border Background="{StaticResource SlateBrush}" Margin="0,4,0,0" Padding="20,18">
-                            <Grid>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Mods réservés au serveur" FontWeight="SemiBold" FontSize="14" />
-                                    <TextBlock Margin="0,4,0,0" Foreground="{StaticResource MistBrush}"
-                                               Text="JAR à transférer manuellement dans le dossier mods du serveur dédié." />
-                                </StackPanel>
-                                <Button Content="Ouvrir" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                        Style="{StaticResource BlockButton}" Click="OpenServerMods_Click" />
-                            </Grid>
-                        </Border>
-
-                        <Border Background="{StaticResource SlateBrush}" Margin="0,4,0,0" Padding="20,18">
                             <StackPanel>
                                 <TextBlock Text="Tu n’arrives pas à te connecter ?" FontWeight="SemiBold" FontSize="14" />
                                 <TextBlock Margin="0,6,0,14" TextWrapping="Wrap" Foreground="{StaticResource MistBrush}"
