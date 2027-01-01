@@ -11,7 +11,10 @@
 // - Nouveau mod ajouté au serveur
 // - Correction d'un bug au lancement
 
-# Version 2.7.0
+# Version 2.7.0.1
+- Correction d'erreur d'upload
+
+# Version 2.7.0 · 1 janvier 2027
 - Correction de NeoPlot.
 - Ajout de divers paramètres.
 - Correction des divers craft des outils en Indium.
