@@ -11,19 +11,23 @@
 // - Nouveau mod ajouté au serveur
 // - Correction d'un bug au lancement
 
-# Version 2.8.0
+# Version 2.0.8.1
+- Correction de NeoPlot
+- Retrait de SimpleLogin.jar.desactivation (Coté Client)
+
+# Version 2.0.8
 - Ajout des gains d'argent via les métiers
 
-# Version 2.7.0.1
+# Version 2.0.7.1
 - Correction d'erreur d'upload
 
-# Version 2.7.0 · 1 janvier 2027
+# Version 2.0.7 · 1 janvier 2027
 - Correction de NeoPlot.
 - Ajout de divers paramètres.
 - Correction des divers craft des outils en Indium.
 
 
-# Version 2.6.0.4
+# Version 2.0.6.4
 - Ajout des options d'installation manuel sur le site web.
 
 # Version 2.0.6.3
