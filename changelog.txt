@@ -11,7 +11,7 @@
 // - Nouveau mod ajouté au serveur
 // - Correction d'un bug au lancement
 
-# Version 2.0;8
+# Version 2.0.8
 - Ajout des gains d'argent via les métiers
 
 # Version 2.0.7.1
