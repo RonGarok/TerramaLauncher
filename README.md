@@ -66,4 +66,4 @@ Pour publier une version accessible aux joueurs, incrémente d'abord la version 
 .\publish.ps1 -Release
 ```
 
-Le script crée automatiquement un commit pour les changements reconnus du projet, compile le launcher et son installateur, pousse la branche et crée une GitHub Release avec l'installateur et son empreinte SHA-256. Il refuse les fichiers hors périmètre pour éviter un commit involontaire. Les joueurs déjà installés verront la mise à jour au prochain démarrage.
+Le script crée automatiquement un commit pour les changements reconnus du projet, compile le launcher et son installateur, pousse la branche avec `--force-with-lease` et crée une GitHub Release avec l'installateur et son empreinte SHA-256. La branche publiée reprend ainsi l'historique local ; les commits présents uniquement sur GitHub sont retirés de cette branche. Le lease empêche d'écraser un nouveau push arrivé pendant la publication. Le script refuse les fichiers hors périmètre pour éviter un commit involontaire. Les joueurs déjà installés verront la mise à jour au prochain démarrage.

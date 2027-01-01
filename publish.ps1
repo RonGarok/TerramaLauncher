@@ -25,9 +25,9 @@ if ($Release) {
         throw 'Impossible de récupérer l’état actuel de la branche GitHub.'
     }
 
-    git -C $projectRoot merge-base --is-ancestor "origin/$branch" HEAD
-    if ($LASTEXITCODE -ne 0) {
-        throw "La branche distante contient des commits absents localement. Intègre origin/$branch avant de publier."
+    $remoteCommit = git -C $projectRoot rev-parse "refs/remotes/origin/$branch"
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($remoteCommit)) {
+        throw "Impossible de déterminer le commit actuel de origin/$branch."
     }
 
     gh auth status
@@ -121,9 +121,14 @@ if ([string]::IsNullOrWhiteSpace($releaseNotes)) {
 Set-Content -LiteralPath $notesPath -Value $releaseNotes -Encoding utf8
 
 try {
-    git -C $projectRoot push origin "HEAD:refs/heads/$branch"
+    $pushArguments = @(
+        '-C', $projectRoot, 'push',
+        "--force-with-lease=refs/heads/$branch`:$remoteCommit",
+        'origin', "HEAD:refs/heads/$branch"
+    )
+    git @pushArguments
     if ($LASTEXITCODE -ne 0) {
-        throw 'L’envoi de la branche vers GitHub a échoué.'
+        throw "L’envoi forcé de la branche a échoué. Vérifie si origin/$branch a reçu un nouveau commit depuis le début de la publication."
     }
 
     gh release create $tag $installer $checksumPath --repo RonGarok/TerramaLauncher --target $branch --title $releaseNotes.Split("`n")[0].TrimStart('#', ' ') --notes-file $notesPath
