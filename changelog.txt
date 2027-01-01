@@ -11,6 +11,11 @@
 // - Nouveau mod ajouté au serveur
 // - Correction d'un bug au lancement
 
+# Version 2.7.0
+- Correction de NeoPlot.
+- Ajout de divers paramètres.
+- Correction des divers craft des outils en Indium.
+
 
 # Version 2.6.0.4
 - Ajout des options d'installation manuel sur le site web.
